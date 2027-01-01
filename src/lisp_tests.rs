@@ -20,15 +20,19 @@ use std::process::Stdio;
 
 #[test]
 fn hej() {
+    run_one_test("mode-test.el", "start-server-hooks-test");
+}
+
+fn run_one_test(file_name: &str, test_name: &str) {
     let mut command = Command::new("emacs");
     command.current_dir("test");
     command.arg("-batch");
     command.arg("-l");
     command.arg("ert");
     command.arg("-l");
-    command.arg("mode-test.el");
+    command.arg(file_name);
     command.arg("--eval");
-    command.arg("(ert-run-tests-batch-and-exit \"start-server-hooks-test\")");
+    command.arg(format!("(ert-run-tests-batch-and-exit \"{}\")", test_name));
     command.stdout(Stdio::piped());
     command.stderr(Stdio::piped());
 
@@ -39,11 +43,10 @@ fn hej() {
 
     // Note: print before asserts, to make debugging possible
     println!("{}", stderr);
-    
-    // If no test was run, the exit status is success, so need to check this
+
+    // If no test was run, the exit status is success, so need to check output
     // too
     assert!(stderr.contains("Ran 1 tests, 1 results as expected, 0 unexpected"));
 
     assert!(output.status.success());
-
 }
