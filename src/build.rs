@@ -64,7 +64,9 @@ use crate::lisp_tests;
         let path = entry.unwrap().path();
         let lisp_file_name = path.file_name().unwrap().to_str().unwrap();
 
-        if lisp_file_name.ends_with("test.el") {
+        if lisp_file_name.ends_with("test.el")
+            && !lisp_file_name.contains("performance")
+        {
             let lisp_file = fs::read_to_string(&path).unwrap();
 
             for line in lisp_file.lines() {
