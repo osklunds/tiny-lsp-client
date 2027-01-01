@@ -84,5 +84,5 @@ fn {}() {{
         ));
     }
 
-    fs::write("src/lisp_tests/mode_test.rs", rust_test).unwrap();
+    fs::write("src/lisp_tests_auto_generated.rs", rust_test).unwrap();
 }

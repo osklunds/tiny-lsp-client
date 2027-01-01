@@ -18,9 +18,7 @@
 use std::process::Command;
 use std::process::Stdio;
 
-mod mode_test;
-
-fn run_one_test(file_name: &str, test_name: &str) {
+pub fn run_one_test(file_name: &str, test_name: &str) {
     let mut command = Command::new("emacs");
     command.current_dir("test");
     command.arg("-batch");

@@ -49,6 +49,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(test)]
 mod lisp_tests;
+mod lisp_tests_auto_generated;
 
 #[no_mangle]
 #[allow(non_upper_case_globals)]
