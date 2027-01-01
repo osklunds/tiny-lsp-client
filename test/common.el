@@ -202,6 +202,7 @@ this common file. Is used to differentiate log file names.")
   )
 
 (defun before-each-test (test-case-name)
+  (setq create-lockfiles nil)
   (cleanup-previous-test)
   (message "Running test case: '%s'" test-case-name)
   (set-log-file-name test-case-name)
