@@ -23,13 +23,15 @@
 ;; Test case framework
 ;; -----------------------------------------------------------------------------
 
-(defvar log-file-name 'not-set
+(defvar log-file-name 'log-file-name-not-set
   "Set before running a test case, because each test case has its own log file
   name.")
 
-(defvar test-file-name 'not-set
+(defvar test-file-name 'test-file-name-not-set
   "Name of the .el file with test cases. Needs to be set when loading
 this common file. Is used to differentiate log file names.")
+
+(defvar test-case-name 'test-case-name-not-set)
 
 (cl-defmacro tlc-deftest (name () &rest body)
   (declare (indent defun))
@@ -41,7 +43,8 @@ this common file. Is used to differentiate log file names.")
        )))
 
 
-(defun before-each-test (test-case-name)
+(defun before-each-test (test-case-name1)
+  (setq test-case-name (symbol-name test-case-name1))
   (message "Running test case: '%s'" test-case-name)
   (set-log-file-name test-case-name)
   )
@@ -257,11 +260,4 @@ nested projects inside the test directory as separate projects."
 (add-to-list 'tlc-server-cmds
              `(c++-mode . ,clangd-cmd))
 
-;; Without this, jdtls fails to start. It is strange but the aim of this
-;; project is not to have a proper jdtls setup, just need to test the bare
-;; minimum.
-(dolist (file '(".classpath" ".project" ".settings" "target"))
-  (let* ((path (relative-repo-root "test" "jdtls" "my-app" file)))
-    (ignore-errors (delete-file path))
-    (ignore-errors (delete-directory path))))
 

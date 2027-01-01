@@ -25,15 +25,34 @@
 
 (add-hook 'java-mode-hook #'tlc-mode)
 
+(defvar test-case-root nil)
+
+(defun prepare ()
+  ;; Without own copies of the project, jdtls fails to start. It is strange but
+  ;; the aim of this project is not to have a proper jdtls setup, just need to
+  ;; test the bare minimum.
+  (setq test-case-root (relative-repo-root "test" "jdtls" "test-temp-copies" test-case-name))
+
+  (delete-directory test-case-root 'recursive)
+  (copy-directory (relative-repo-root "test" "jdtls" "my-app")
+                  (file-name-concat test-case-root "my-app") nil 'create-parents)
+
+  (customize-set-variable 'tlc-find-root-function 'tlc-find-root-function-jdtls))
+
 (defun find-src-file-jdtls (file-name)
-  (find-file (relative-repo-root "test" "jdtls" "my-app" "src" "main" "java"
-                                 "com" "mycompany" "app" file-name)))
+  (find-file (file-name-concat test-case-root "my-app" "src" "main" "java"
+                               "com" "mycompany" "app" file-name)))
+
+(defun tlc-find-root-function-jdtls ()
+  test-case-root)
 
 ;; -----------------------------------------------------------------------------
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
 (tlc-deftest open-a-file-test ()
+  (prepare)
+
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -52,6 +71,8 @@
   )
 
 (tlc-deftest find-definition-test ()
+  (prepare)
+
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -78,6 +99,8 @@
   )
 
 (tlc-deftest edit-test ()
+  (prepare)
+
   (find-src-file-jdtls "App.java")
 
   (assert-equal "package com.mycompany.app;
@@ -153,6 +176,8 @@ public class App {
   )
 
 (tlc-deftest capf-test ()
+  (prepare)
+
   (find-src-file-jdtls "App.java")
 
   (re-search-forward "other" nil nil 2)

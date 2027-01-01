@@ -26,10 +26,10 @@ pub fn run_one_test(file_name: &str, test_name: &str) {
     command.arg("ert");
     command.arg("-l");
     command.arg("common.el");
-    command.arg("-l");
-    command.arg(file_name);
     command.arg("--eval");
     command.arg(format!("(setq test-file-name \"{}\")", file_name));
+    command.arg("-l");
+    command.arg(file_name);
     command.arg("--eval");
     command.arg(format!("(ert-run-tests-batch-and-exit \"{}\")", test_name));
     command.stdout(Stdio::piped());
@@ -39,9 +39,11 @@ pub fn run_one_test(file_name: &str, test_name: &str) {
 
     let output = child.wait_with_output().unwrap();
     let stderr = String::from_utf8(output.stderr).unwrap();
+    let stdout = String::from_utf8(output.stdout).unwrap();
 
     // Note: print before asserts, to make debugging possible
-    println!("{}", stderr);
+    println!("stderr\n {}", stderr);
+    println!("stdout\n{}", stdout);
 
     // If no test was run, the exit status is success, so need to check output
     // too
