@@ -49,6 +49,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[cfg(test)]
 mod lisp_tests;
+
+#[cfg(test)]
 mod lisp_tests_auto_generated;
 
 #[no_mangle]
