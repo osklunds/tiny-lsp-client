@@ -160,6 +160,7 @@ public class App {
   (assert-equal 12 (line-number-at-pos))
   (assert-equal 0 (current-column))
 
+  ;; todo: this needs to be in the loop to not cache
   (setq tlc-collection-fun (get-tlc-collection-fun))
 
   (run-until 100 0.1
