@@ -15,8 +15,37 @@
 // You should have received a copy of the GNU General Public License along with
 // tiny-lsp-client. If not, see <https://www.gnu.org/licenses/>.
 
+use std::process::Command;
+use std::process::Stdio;
+
 #[test]
 fn hej() {
+    // todo: piped stdout/stderr and display in the end.
+
+    let mut command = Command::new("emacs");
+    command.current_dir("test");
+    command.arg("-batch");
+    command.arg("-l");
+    command.arg("ert");
+    command.arg("-l");
+    command.arg("mode-test.el");
+    command.arg("--eval");
+    command.arg("(ert-run-tests-batch-and-exit \"start-server-hooks-test\")");
+    command.stdout(Stdio::piped());
+    command.stderr(Stdio::piped());
+
+    let child = command.spawn().unwrap();
+
+    let output = child.wait_with_output().unwrap();
+    let stderr = String::from_utf8(output.stderr).unwrap();
+
+    // Note: print before asserts, to make debugging possible
+    println!("{}", stderr);
+    
+    // If no test was run, the exit status is success, so need to check this
+    // too
+    assert!(stderr.contains("Ran 1 tests, 1 results as expected, 0 unexpected"));
+
+    assert!(output.status.success());
 
 }
-
