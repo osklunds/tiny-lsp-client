@@ -20,8 +20,6 @@ use std::process::Stdio;
 
 #[test]
 fn hej() {
-    // todo: piped stdout/stderr and display in the end.
-
     let mut command = Command::new("emacs");
     command.current_dir("test");
     command.arg("-batch");
