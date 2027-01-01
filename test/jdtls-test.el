@@ -50,7 +50,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   (prepare)
 
   ;; Arrange
@@ -70,7 +70,7 @@
   (assert-equal 0 (number-of-did-close) "close after")
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   (prepare)
 
   ;; Arrange
@@ -88,7 +88,7 @@
 
   ;; Act
   (run-until 100 0.1
-    (non-interactive-xref-find-definitions))
+             (non-interactive-xref-find-definitions))
 
   ;; Assert
   (assert-equal 7 (line-number-at-pos))
@@ -98,7 +98,7 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   (prepare)
 
   (find-src-file-jdtls "App.java")
@@ -169,13 +169,13 @@ public class App {
   (assert-equal 17 (current-column))
 
   (run-until 100 0.1
-    (non-interactive-xref-find-definitions))
+             (non-interactive-xref-find-definitions))
 
   (assert-equal 8 (line-number-at-pos))
   (assert-equal 25 (current-column))
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (prepare)
 
   (find-src-file-jdtls "App.java")
@@ -189,15 +189,15 @@ public class App {
   (setq tlc-collection-fun (get-tlc-collection-fun))
 
   (run-until 100 0.1
-    (let ((result (funcall tlc-collection-fun "" nil t)))
-      (dolist (exp '("other" "main"))
-        (assert (cl-member exp result :test 'string-equal) exp))
-      ))
+             (let ((result (funcall tlc-collection-fun "" nil t)))
+               (dolist (exp '("other" "main"))
+                 (assert (cl-member exp result :test 'string-equal) exp))
+               ))
   )
 
 ;; After update of jdtls from 1.46.0 to 1.56.0, jdtls uses different LSP JSON
 ;; for hover info, so this functionality is currently broken.
-;; (tlc-deftest eldoc-test ()
+;; (ert-deftest eldoc-test ()
 ;;   (find-src-file-jdtls "App.java")
 
 ;;   (re-search-forward "other" nil nil 2)

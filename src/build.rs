@@ -70,7 +70,7 @@ use crate::lisp_tests;
             let lisp_file = fs::read_to_string(&path).unwrap();
 
             for line in lisp_file.lines() {
-                if line.starts_with("(tlc-deftest") {
+                if line.starts_with("(ert-deftest") {
                     let split: Vec<_> = line.split(" ").collect();
                     let lisp_test_name = split[1];
 

@@ -30,7 +30,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -49,7 +49,7 @@
   (assert-equal '(tlc-xref-backend t) xref-backend-functions)
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -72,7 +72,7 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -184,7 +184,7 @@ int main() {
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest revert-buffer-test ()
+(ert-deftest revert-buffer-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -208,7 +208,7 @@ int main() {
   (assert-equal 1 (number-of-did-close)) 
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (assert-equal 0 (number-of-completion-requests))
 
@@ -228,7 +228,7 @@ int main() {
   (assert-equal 1 (number-of-completion-requests))
   )
 
-(tlc-deftest eldoc-test ()
+(ert-deftest eldoc-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (re-search-forward "other_function" nil nil 2)

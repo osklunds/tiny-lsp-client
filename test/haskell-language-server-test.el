@@ -32,7 +32,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -48,7 +48,7 @@
   (assert tlc-mode)
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -73,7 +73,7 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   (find-file (relative-repo-root "test" "haskell_language_server" "app" "Main.hs"))
 
   (assert-equal 
@@ -134,7 +134,7 @@ other = my
   (assert-equal 0 (current-column))
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "haskell_language_server" "app" "Main.hs"))
 
   (re-search-forward "my" nil nil 3)
@@ -147,7 +147,7 @@ other = my
       ))
   )
 
-(tlc-deftest eldoc-test ()
+(ert-deftest eldoc-test ()
   (find-file (relative-repo-root "test" "haskell_language_server" "app" "Main.hs"))
 
   (re-search-forward "myFunction")

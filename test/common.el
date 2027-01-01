@@ -27,44 +27,6 @@
   "Set before running a test case, because each test case has its own log file
   name.")
 
-(defvar test-file-name 'test-file-name-not-set
-  "Name of the .el file with test cases. Needs to be set when loading
-this common file. Is used to differentiate log file names.")
-
-(defvar test-case-name 'test-case-name-not-set)
-
-(cl-defmacro tlc-deftest (name () &rest body)
-  (declare (indent defun))
-  `(progn
-     (ert-deftest ,name ()
-       (before-each-test ',name)
-       ,@body
-       (after-each-test ',name)
-       )))
-
-
-(defun before-each-test (test-case-name1)
-  (setq test-case-name (symbol-name test-case-name1))
-  (message "Running test case: '%s'" test-case-name)
-  (set-log-file-name test-case-name)
-  )
-
-(defun set-log-file-name (test-case-name)
-  (assert-equal t (stringp test-file-name) "test-file-name")
-  (setq log-file-name (relative-repo-root
-                       "test"
-                       "logs"
-                       (format "%s-%s.log" test-file-name test-case-name)))
-  (delete-file log-file-name)
-  (customize-set-variable 'tlc-log-file log-file-name)
-  )
-
-(defun after-each-test (test-case-name)
-  ;; run-until unfortunetly hides faults.
-  ;; This fault happened for erlang-langauge-platform, so check for it like this.
-  (assert-equal 0 (number-of-too-big-id) "too big id")
-  )
-
 (defun cargo-target-dir ()
   (if-let* ((dir (getenv "CARGO_TARGET_DIR")))
       dir
@@ -247,6 +209,14 @@ nested projects inside the test directory as separate projects."
 (require 'tlc-rust (debug-rust-module))
 (require 'tiny-lsp-client (relative-repo-root "tiny-lsp-client"))
 
+(assert-equal t (stringp test-file-name) "test-file-name")
+(setq log-file-name (relative-repo-root
+                     "test"
+                     "logs"
+                     (format "%s-%s.log" test-file-name test-case-name)))
+(delete-file log-file-name)
+(customize-set-variable 'tlc-log-file log-file-name)
+
 (add-hook 'tlc-mode-hook 'enable-all-tlc-features)
 (customize-set-variable 'tlc-find-root-function 'tlc-dev-find-root-function)
 
@@ -259,5 +229,4 @@ nested projects inside the test directory as separate projects."
 
 (add-to-list 'tlc-server-cmds
              `(c++-mode . ,clangd-cmd))
-
 

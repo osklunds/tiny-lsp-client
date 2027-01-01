@@ -34,7 +34,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -51,7 +51,7 @@
   (assert-equal '(tlc-xref-backend t) xref-backend-functions)
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   ;; Arrange
 
   (setq request-string "Received: (Request)")
@@ -95,7 +95,7 @@
   )
 
 ;; todo: need newlines here too
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   (find-file (relative-repo-root "test" "erlang_language_platform" "my_module.erl"))
 
   (assert-equal 
@@ -190,7 +190,7 @@ other_function_hej(Arg) ->
     (assert-equal 4 (current-column) "four"))
   )
 
-(tlc-deftest revert-buffer-test ()
+(ert-deftest revert-buffer-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -216,7 +216,7 @@ other_function_hej(Arg) ->
   (assert-equal 1 (number-of-did-close))
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "erlang_language_platform" "my_module.erl"))
   (assert-equal 0 (number-of-completion-requests))
 
@@ -235,7 +235,7 @@ other_function_hej(Arg) ->
   )
 
 ;; Not working right now
-;; (tlc-deftest eldoc-test ()
+;; (ert-deftest eldoc-test ()
 ;;   (find-file (relative-repo-root "test" "erlang_language_platform" "my_module.erl"))
 
 ;;   (re-search-forward "other_func" nil nil 2)

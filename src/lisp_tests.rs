@@ -24,10 +24,12 @@ pub fn run_one_test(file_name: &str, test_name: &str) {
     command.arg("-batch");
     command.arg("-l");
     command.arg("ert");
-    command.arg("-l");
-    command.arg("common.el");
     command.arg("--eval");
     command.arg(format!("(setq test-file-name \"{}\")", file_name));
+    command.arg("--eval");
+    command.arg(format!("(setq test-case-name \"{}\")", test_name));
+    command.arg("-l");
+    command.arg("common.el");
     command.arg("-l");
     command.arg(file_name);
     command.arg("--eval");

@@ -76,7 +76,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest start-server-hooks-test ()
+(ert-deftest start-server-hooks-test ()
   (setq num-before-hook-calls 0)
   (setq num-after-hook-calls 0)
   (setq hook-last-caller 'after)
@@ -108,7 +108,7 @@
   (assert-equal 1 num-after-hook-calls)
   )
 
-(tlc-deftest toggle-tlc-mode-test ()
+(ert-deftest toggle-tlc-mode-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -135,7 +135,7 @@
   (assert-equal 1 (number-of-did-close))
   )
 
-(tlc-deftest toggle-tlc-mode-by-changing-major-mode-test ()
+(ert-deftest toggle-tlc-mode-by-changing-major-mode-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -165,7 +165,7 @@
   (assert-equal 1 (number-of-did-close))
   )
 
-(tlc-deftest revert-buffer-test ()
+(ert-deftest revert-buffer-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -206,7 +206,7 @@
   (assert-equal 3 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -327,7 +327,7 @@ third_function();
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-with-restriction-test ()
+(ert-deftest edit-with-restriction-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -407,7 +407,7 @@ abc(123);
   (assert-equal 6 (current-column))
   )
 
-(tlc-deftest kill-buffer-test ()
+(ert-deftest kill-buffer-test ()
   ;; Arrange
   (setq file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -430,7 +430,7 @@ abc(123);
   (assert-equal 1 (number-of-did-close))
   )
 
-(tlc-deftest open-non-existing-file-test ()
+(ert-deftest open-non-existing-file-test ()
   ;; Arrange
   (setq non-existing-file (relative-repo-root "test" "clangd" "doesnt_exist_right.cpp"))
   (assert-equal nil (file-exists-p non-existing-file))
@@ -447,7 +447,7 @@ abc(123);
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest stop-server-test ()
+(ert-deftest stop-server-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (assert-equal 1 (length (tlc-info)))
@@ -490,7 +490,7 @@ abc(123);
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest kill-server-process-test ()
+(ert-deftest kill-server-process-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (assert-equal 1 (length (tlc-info)))
@@ -512,7 +512,7 @@ abc(123);
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest restart-server-test ()
+(ert-deftest restart-server-test ()
   ;; Arrange
   (setq num-before-hook-calls 0)
   (setq num-after-hook-calls 0)
@@ -542,7 +542,7 @@ abc(123);
   (assert-equal 2 num-after-hook-calls)
   )
 
-(tlc-deftest completion-at-point-end-to-end-test ()
+(ert-deftest completion-at-point-end-to-end-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
@@ -562,7 +562,7 @@ abc(123);
   )
 
 ;; todo: sometimes unstable
-(tlc-deftest capf-all-completions-test ()
+(ert-deftest capf-all-completions-test ()
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
   (assert-equal 0 (number-of-completion-requests))
@@ -624,7 +624,7 @@ abc(123);
     )
   )
 
-(tlc-deftest capf-test-completion-test ()
+(ert-deftest capf-test-completion-test ()
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
   (assert-equal 0 (number-of-completion-requests))
@@ -648,7 +648,7 @@ abc(123);
   (assert-equal 1 (number-of-completion-requests))
   )
 
-(tlc-deftest capf-try-completion-test ()
+(ert-deftest capf-try-completion-test ()
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
   (assert-equal 0 (number-of-completion-requests))
@@ -673,7 +673,7 @@ abc(123);
   (assert-equal "my_fun" (funcall tlc-collection-fun "my" pred nil))
   )
 
-(tlc-deftest capf-cache-test ()
+(ert-deftest capf-cache-test ()
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
   (assert-equal
@@ -779,7 +779,7 @@ void last_function() {
          (count (string-to-number (shell-command-to-string cmd))))
     (> count 25)))
 
-(tlc-deftest timestamp-overflow-test ()
+(ert-deftest timestamp-overflow-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -808,7 +808,7 @@ void last_function() {
 
 ;; This test is a bit hacky and complicated, but when I refactored
 ;; tlc--wait-for-response it caught bugs, so it's important.
-(tlc-deftest capf-interrupted-by-user-input-test ()
+(ert-deftest capf-interrupted-by-user-input-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
@@ -845,7 +845,7 @@ void last_function() {
   (assert-equal 2 (number-of-completion-requests))
   )
 
-(tlc-deftest capf-bounds-test ()
+(ert-deftest capf-bounds-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "completion.cpp"))
   (assert-equal '(tlc-completion-at-point t) completion-at-point-functions)
@@ -863,20 +863,20 @@ void last_function() {
   (assert-equal 539 (nth 1 return))
   )
 
-(tlc-deftest file-name-to-uri-test ()
+(ert-deftest file-name-to-uri-test ()
   (assert-equal "file://hello" (tlc--file-name-to-uri "hello"))
   (assert-equal "file:///usr/c++/hello" (tlc--file-name-to-uri "/usr/c++/hello"))
   (assert-equal "file://abc%C3%A5%C3%A4%C3%B6%E3%81%82%E6%97%A5"
                 (tlc--file-name-to-uri "abcåäöあ日")))
 
-(tlc-deftest uri-to-file-name-test ()
+(ert-deftest uri-to-file-name-test ()
   (assert-equal "hello" (tlc--uri-to-file-name "file://hello"))
   (assert-equal "/usr/include/c++/15/iostream"
                 (tlc--uri-to-file-name "file:///usr/include/c%2B%2B/15/iostream"))
   (assert-equal "abcåäöあ日"
                 (tlc--uri-to-file-name "file://abc%C3%A5%C3%A4%C3%B6%E3%81%82%E6%97%A5")))
 
-(tlc-deftest special-char-file-name-test ()
+(ert-deftest special-char-file-name-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "other.cpp"))
   (assert-equal 1 (number-of-did-open))
@@ -898,7 +898,7 @@ void last_function() {
   (assert-equal 2 (number-of-did-open) "end")
   (assert-equal 0 (number-of-did-close)))
 
-(tlc-deftest unicode-chars-content-test ()
+(ert-deftest unicode-chars-content-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "other.cpp"))
 
@@ -916,7 +916,7 @@ void last_function() {
   (assert-equal 5 (current-column))
   )
 
-(tlc-deftest xref-when-tlc-mode-disabled-test ()
+(ert-deftest xref-when-tlc-mode-disabled-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -947,7 +947,7 @@ void last_function() {
   (assert-equal 18 (current-column))
   )
 
-(tlc-deftest capf-when-tlc-mode-disabled-test ()
+(ert-deftest capf-when-tlc-mode-disabled-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -958,7 +958,7 @@ void last_function() {
   (assert-not (tlc-completion-at-point) "disabled" )
   )
 
-(tlc-deftest ask-start-server-yes-test ()
+(ert-deftest ask-start-server-yes-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -1002,7 +1002,7 @@ void last_function() {
   (assert-equal 6 (current-column))
   )
 
-(tlc-deftest ask-start-server-no-test ()
+(ert-deftest ask-start-server-no-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -1043,7 +1043,7 @@ void last_function() {
   (assert-equal 0 (length (tlc-info)))
   )
 
-(tlc-deftest multi-server-open-file-test ()
+(ert-deftest multi-server-open-file-test ()
   ;; Open clangd file
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (assert-equal 1 (length (tlc-info)))
@@ -1084,7 +1084,7 @@ void last_function() {
   (assert-equal "erlang_ls" (nth 1 (nth 2 infos)))
   )
 
-(tlc-deftest multi-server-xref-and-revert-test ()
+(ert-deftest multi-server-xref-and-revert-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (find-file (relative-repo-root "test" "clangd" "erlang_in_cpp.erl"))
   (find-file (relative-repo-root "test" "erlang_ls" "my_module.erl"))
@@ -1132,7 +1132,7 @@ void last_function() {
   (assert-equal "erlang_in_cpp.erl" (buffer-name))
   )
 
-(tlc-deftest multi-server-stop-test ()
+(ert-deftest multi-server-stop-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
   (find-file (relative-repo-root "test" "clangd" "erlang_in_cpp.erl"))
   (setq root (tlc--root))
@@ -1162,7 +1162,7 @@ void last_function() {
   (assert-equal "erlang_ls" (nth 1 (nth 1 (tlc-info))))
   )
 
-(tlc-deftest multiple-files-same-project-test ()
+(ert-deftest multiple-files-same-project-test ()
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
   (assert-equal 0 (length (tlc-info)))
@@ -1207,7 +1207,7 @@ void last_function() {
   (assert-equal 5 (current-column))
   )
 
-(tlc-deftest cant-use-tlc-mode-test ()
+(ert-deftest cant-use-tlc-mode-test ()
   (find-file (relative-repo-root "test" "clangd" "CMakeLists.txt"))
   (setq msg nil)
   (cl-letf (((symbol-function 'message) (lambda (m) (setq msg m))))
@@ -1240,7 +1240,7 @@ void last_function() {
    msg)
   )
 
-(tlc-deftest tlc-change-not-nil-in-before-change-hook-test ()
+(ert-deftest tlc-change-not-nil-in-before-change-hook-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -1266,7 +1266,7 @@ void last_function() {
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest tlc-change-nil-in-after-change-hook-test ()
+(ert-deftest tlc-change-nil-in-after-change-hook-test ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -1288,7 +1288,7 @@ void last_function() {
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest tlc-full-change-to-something-else ()
+(ert-deftest tlc-full-change-to-something-else ()
   ;; Arrange
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
@@ -1367,7 +1367,7 @@ int main() {
   (assert-equal 6 (current-column))
   )
 
-(tlc-deftest full-did-change-triggered-test ()
+(ert-deftest full-did-change-triggered-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (assert-equal 1 (number-of-did-open))
@@ -1485,7 +1485,7 @@ int main() {
   (assert-equal 6 (current-column))
   )
 
-(tlc-deftest eldoc-test ()
+(ert-deftest eldoc-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (re-search-forward "other_function" nil nil 2)
@@ -1506,7 +1506,7 @@ short other_function(int arg)" (get-eldoc-msg)))
   (assert (< 0 (number-of-hover-requests)))
   )
 
-(tlc-deftest eldoc-interrupted-test ()
+(ert-deftest eldoc-interrupted-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (re-search-forward "other_function" nil nil 2)
@@ -1529,7 +1529,7 @@ short other_function(int arg)" (get-eldoc-msg)))
     )
   )
 
-(tlc-deftest eldoc-mode-disabled-test ()
+(ert-deftest eldoc-mode-disabled-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (re-search-forward "other_function" nil nil 2)
@@ -1541,7 +1541,7 @@ short other_function(int arg)" (get-eldoc-msg)))
   (assert (= 0 (number-of-hover-requests)) "number hover")
   )
 
-(tlc-deftest lisp-compile-warnings-test ()
+(ert-deftest lisp-compile-warnings-test ()
   (find-file (relative-repo-root "tiny-lsp-client.el"))
 
   (cl-letf* ((found-error nil)
@@ -1554,7 +1554,7 @@ short other_function(int arg)" (get-eldoc-msg)))
     (assert-not found-error))
   )
 
-(tlc-deftest change-max-log-entry-len-bytes-test ()
+(ert-deftest change-max-log-entry-len-bytes-test ()
   (setq truncated-string "TRUNCATED")
   (assert-not (> (count-in-log-file truncated-string) 0))
   
@@ -1573,7 +1573,7 @@ short other_function(int arg)" (get-eldoc-msg)))
   (assert (> (count-in-log-file truncated-string) 0) "truncated count")
   )
 
-(tlc-deftest start-server-timeout ()
+(ert-deftest start-server-timeout ()
   ;; To speed up test and get test coverage on changing it
   (customize-set-variable 'tlc-server-start-timeout 500)
 
@@ -1598,7 +1598,7 @@ short other_function(int arg)" (get-eldoc-msg)))
   (customize-set-variable 'tlc-server-start-timeout 5000)
   )
 
-(tlc-deftest error-response ()
+(ert-deftest error-response ()
   (let* ((server-cmd (file-name-concat default-directory "mode-test" "error-response.sh"))
          ;; Due to nix os, can't have shebang in error-response.sh, so need to
          ;; start it in this way
@@ -1634,7 +1634,7 @@ short other_function(int arg)" (get-eldoc-msg)))
   (assert-not (tlc-info) "hej")
   )
 
-(tlc-deftest lisp-rust-conversion ()
+(ert-deftest lisp-rust-conversion ()
   ;; Note how both manually raised errors and errors in called lisp functions
   ;; increase number-of-top-level-fails, but only the latter
   ;; increases number-of-non-local-exit.
