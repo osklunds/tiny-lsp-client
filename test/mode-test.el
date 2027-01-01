@@ -21,19 +21,6 @@
 ;; clangd since it's faster to start than rust-analyzer.
 
 ;; -----------------------------------------------------------------------------
-;; Loading common functions
-;; -----------------------------------------------------------------------------
-
-;; Moment 22: can't be in common.el because then common.el can't be found
-(defun relative-repo-root (&rest components)
-  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
-    (apply 'file-name-concat repo-root components)))
-
-(load (relative-repo-root "test" "common.el"))
-(setq test-file-name "mode-test")
-(common-setup)
-
-;; -----------------------------------------------------------------------------
 ;; Setup before running test cases
 ;; -----------------------------------------------------------------------------
 

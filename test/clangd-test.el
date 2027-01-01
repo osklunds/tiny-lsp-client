@@ -17,22 +17,6 @@
 ;; You should have received a copy of the GNU General Public License along with
 ;; tiny-lsp-client. If not, see <https:;;www.gnu.org/licenses/>.
 
-
-;; Run with "emacs -batch -l ert -l new-test.el -f ert-run-tests-batch-and-exit"
-
-;; -----------------------------------------------------------------------------
-;; Loading common functions
-;; -----------------------------------------------------------------------------
-
-;; Moment 22: can't be in common.el because then common.el can't be found
-(defun relative-repo-root (&rest components)
-  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
-    (apply 'file-name-concat repo-root components)))
-
-(load (relative-repo-root "test" "common.el"))
-(setq test-file-name "clangd-test")
-(common-setup)
-
 ;; -----------------------------------------------------------------------------
 ;; Setup before running test cases
 ;; -----------------------------------------------------------------------------

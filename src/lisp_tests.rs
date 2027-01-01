@@ -25,7 +25,11 @@ pub fn run_one_test(file_name: &str, test_name: &str) {
     command.arg("-l");
     command.arg("ert");
     command.arg("-l");
+    command.arg("common.el");
+    command.arg("-l");
     command.arg(file_name);
+    command.arg("--eval");
+    command.arg(format!("(setq test-file-name \"{}\")", file_name));
     command.arg("--eval");
     command.arg(format!("(ert-run-tests-batch-and-exit \"{}\")", test_name));
     command.stdout(Stdio::piped());
