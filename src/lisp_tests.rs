@@ -18,59 +18,7 @@
 use std::process::Command;
 use std::process::Stdio;
 
-#[test]
-fn hej() {
-    let test_names = vec![
-        "start-server-hooks-test",
-        "toggle-tlc-mode-test",
-        "toggle-tlc-mode-by-changing-major-mode-test",
-        "revert-buffer-test",
-        "edit-test",
-        "edit-with-restriction-test",
-        "kill-buffer-test",
-        "open-non-existing-file-test",
-        "stop-server-test",
-        "kill-server-process-test",
-        "restart-server-test",
-        "completion-at-point-end-to-end-test",
-        "capf-all-completions-test",
-        "capf-test-completion-test",
-        "capf-try-completion-test",
-        "capf-cache-test",
-        "timestamp-overflow-test",
-        "capf-interrupted-by-user-input-test",
-        "capf-bounds-test",
-        "file-name-to-uri-test",
-        "uri-to-file-name-test",
-        "special-char-file-name-test",
-        "unicode-chars-content-test",
-        "xref-when-tlc-mode-disabled-test",
-        "capf-when-tlc-mode-disabled-test",
-        "ask-start-server-yes-test",
-        "ask-start-server-no-test",
-        "multi-server-open-file-test",
-        "multi-server-xref-and-revert-test",
-        "multi-server-stop-test",
-        "multiple-files-same-project-test",
-        "cant-use-tlc-mode-test",
-        "tlc-change-not-nil-in-before-change-hook-test",
-        "tlc-change-nil-in-after-change-hook-test",
-        "tlc-full-change-to-something-else",
-        "full-did-change-triggered-test",
-        "eldoc-test",
-        "eldoc-interrupted-test",
-        "eldoc-mode-disabled-test",
-        "lisp-compile-warnings-test",
-        "change-max-log-entry-len-bytes-test",
-        "start-server-timeout",
-        "error-response",
-        "lisp-rust-conversion",
-    ];
-
-    for test_name in test_names {
-        run_one_test("mode-test.el", test_name);
-    }
-}
+mod mode_test;
 
 fn run_one_test(file_name: &str, test_name: &str) {
     let mut command = Command::new("emacs");

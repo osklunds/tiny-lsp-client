@@ -21,6 +21,7 @@
 extern crate bindgen;
 
 use std::env;
+use std::fs;
 use std::path::PathBuf;
 
 fn main() {
@@ -39,6 +40,8 @@ fn main() {
     bindings
         .write_to_file(out_path.join("bindings.rs"))
         .unwrap();
+
+    generate_cargo_tests_from_lisp();
 }
 
 fn emacs_module_header_path() -> String {
@@ -47,4 +50,39 @@ fn emacs_module_header_path() -> String {
     } else {
         "/usr/include/emacs-module.h".to_string()
     }
+}
+
+fn generate_cargo_tests_from_lisp() {
+    let el_test = fs::read_to_string("test/mode-test.el").unwrap();
+
+    let mut test_names = vec![];
+
+    for line in el_test.lines() {
+        if line.starts_with("(tlc-deftest") {
+            let split: Vec<_> = line.split(" ").collect();
+            let test_name = split[1];
+            test_names.push(test_name);
+        }
+    }
+
+    let mut rust_test = "
+// Auto-generated
+
+use crate::lisp_tests;
+".to_string();
+
+    for lisp_test_name in test_names {
+        let rust_test_name = lisp_test_name.replace("-", "_");
+        rust_test.push_str(&format!(
+            "
+#[test]
+fn {}() {{
+    lisp_tests::run_one_test(\"mode-test.el\", \"{}\");
+}}
+",
+            rust_test_name, lisp_test_name
+        ));
+    }
+
+    fs::write("src/lisp_tests/mode_test.rs", rust_test).unwrap();
 }
