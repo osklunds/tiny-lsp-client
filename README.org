@@ -207,7 +207,6 @@ In general, there are probably many "leaky pipes" with bugs that can cause crash
 
 *** High priority
 
-- =jdtls= doesn't start, so =jdtls= tests are broken.
 - =eldoc= for =jdtls= doesn't work after upgrading =jdtls= from 1.46.0 to 1.56.0.
 
 *** Low priority
@@ -228,6 +227,8 @@ In general, there are probably many "leaky pipes" with bugs that can cause crash
 
 *** High priority
 
+- [Test] Run lisp tests from cargo test. At compile time, generate one .rs file per .el test file, and one rust test per tlc-deftest test case. Also have a fresh emacs instance per test case. Also make sure that debug output in the terminal when running the tests looks good. And make sure no --test-threads 1 is needed.
+- [Code quality] For the interface between lisp and rust, define rust structs/enums for all possible values that can be passed.
 - [Functionality] Support lsp rename
 
 *** Low priority
