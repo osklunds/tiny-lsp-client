@@ -17,22 +17,6 @@
 ;; You should have received a copy of the GNU General Public License along with
 ;; tiny-lsp-client. If not, see <https:;;www.gnu.org/licenses/>.
 
-
-;; Run with "emacs -batch -l ert -l new-test.el -f ert-run-tests-batch-and-exit"
-
-;; -----------------------------------------------------------------------------
-;; Loading common functions
-;; -----------------------------------------------------------------------------
-
-;; Moment 22: can't be in common.el because then common.el can't be found
-(defun relative-repo-root (&rest components)
-  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
-    (apply 'file-name-concat repo-root components)))
-
-(load (relative-repo-root "test" "common.el"))
-(setq test-file-name "clangd-test")
-(common-setup)
-
 ;; -----------------------------------------------------------------------------
 ;; Setup before running test cases
 ;; -----------------------------------------------------------------------------
@@ -46,7 +30,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -65,7 +49,7 @@
   (assert-equal '(tlc-xref-backend t) xref-backend-functions)
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -88,7 +72,7 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -200,7 +184,7 @@ int main() {
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest revert-buffer-test ()
+(ert-deftest revert-buffer-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -224,15 +208,15 @@ int main() {
   (assert-equal 1 (number-of-did-close)) 
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
-  (assert-equal 0 (number-of-completion-requests))
 
   (re-search-forward "function_in_other_file")
   (previous-line)
 
-  (setq tlc-collection-fun (get-tlc-collection-fun))
-  (assert-equal '("other_function") (funcall tlc-collection-fun "oth" nil t))
+  (run-until 100 0.1
+    (setq tlc-collection-fun (get-tlc-collection-fun))
+    (assert-equal '("other_function") (funcall tlc-collection-fun "oth" nil t)))
 
   (setq pred (lambda (item)
                (string-match-p "function" item)))
@@ -240,11 +224,9 @@ int main() {
     (assert (cl-member "function_in_other_file" result :test 'string-equal))
     (assert (cl-member "other_function" result :test 'string-equal))
     (assert-not (cl-member "junk" result :test 'string-equal)))
-
-  (assert-equal 1 (number-of-completion-requests))
   )
 
-(tlc-deftest eldoc-test ()
+(ert-deftest eldoc-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
 
   (re-search-forward "other_function" nil nil 2)

@@ -17,20 +17,6 @@
 ;; You should have received a copy of the GNU General Public License along with
 ;; tiny-lsp-client. If not, see <https:;;www.gnu.org/licenses/>.
 
-
-;; -----------------------------------------------------------------------------
-;; Loading common functions
-;; -----------------------------------------------------------------------------
-
-;; Moment 22: can't be in common.el because then common.el can't be found
-(defun relative-repo-root (&rest components)
-  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
-    (apply 'file-name-concat repo-root components)))
-
-(load (relative-repo-root "test" "common.el"))
-(setq test-file-name "jdtls-test")
-(common-setup)
-
 ;; -----------------------------------------------------------------------------
 ;; Setup before running test cases
 ;; -----------------------------------------------------------------------------
@@ -39,15 +25,38 @@
 
 (add-hook 'java-mode-hook #'tlc-mode)
 
+;; Especially when running tests in parallel, it can timeout with the default
+;; value
+(customize-set-variable 'tlc-server-start-timeout 10000)
+
+(defvar test-case-root nil)
+
+(defun prepare ()
+  ;; Without own copies of the project, jdtls fails to start. It is strange but
+  ;; the aim of this project is not to have a proper jdtls setup, just need to
+  ;; test the bare minimum.
+  (setq test-case-root (relative-repo-root "test" "jdtls" "test-temp-copies" test-case-name))
+
+  (delete-directory test-case-root 'recursive)
+  (copy-directory (relative-repo-root "test" "jdtls" "my-app")
+                  (file-name-concat test-case-root "my-app") nil 'create-parents)
+
+  (customize-set-variable 'tlc-find-root-function 'tlc-find-root-function-jdtls))
+
 (defun find-src-file-jdtls (file-name)
-  (find-file (relative-repo-root "test" "jdtls" "my-app" "src" "main" "java"
-                                 "com" "mycompany" "app" file-name)))
+  (find-file (file-name-concat test-case-root "my-app" "src" "main" "java"
+                               "com" "mycompany" "app" file-name)))
+
+(defun tlc-find-root-function-jdtls ()
+  test-case-root)
 
 ;; -----------------------------------------------------------------------------
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
+  (prepare)
+
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -65,7 +74,9 @@
   (assert-equal 0 (number-of-did-close) "close after")
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
+  (prepare)
+
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -81,7 +92,7 @@
 
   ;; Act
   (run-until 100 0.1
-    (non-interactive-xref-find-definitions))
+             (non-interactive-xref-find-definitions))
 
   ;; Assert
   (assert-equal 7 (line-number-at-pos))
@@ -91,7 +102,9 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
+  (prepare)
+
   (find-src-file-jdtls "App.java")
 
   (assert-equal "package com.mycompany.app;
@@ -160,13 +173,15 @@ public class App {
   (assert-equal 17 (current-column))
 
   (run-until 100 0.1
-    (non-interactive-xref-find-definitions))
+             (non-interactive-xref-find-definitions))
 
   (assert-equal 8 (line-number-at-pos))
   (assert-equal 25 (current-column))
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
+  (prepare)
+
   (find-src-file-jdtls "App.java")
 
   (re-search-forward "other" nil nil 2)
@@ -174,18 +189,19 @@ public class App {
   (assert-equal 12 (line-number-at-pos))
   (assert-equal 0 (current-column))
 
+  ;; todo: this needs to be in the loop to not cache
   (setq tlc-collection-fun (get-tlc-collection-fun))
 
   (run-until 100 0.1
-    (let ((result (funcall tlc-collection-fun "" nil t)))
-      (dolist (exp '("other" "main"))
-        (assert (cl-member exp result :test 'string-equal) exp))
-      ))
+             (let ((result (funcall tlc-collection-fun "" nil t)))
+               (dolist (exp '("other" "main"))
+                 (assert (cl-member exp result :test 'string-equal) exp))
+               ))
   )
 
 ;; After update of jdtls from 1.46.0 to 1.56.0, jdtls uses different LSP JSON
 ;; for hover info, so this functionality is currently broken.
-;; (tlc-deftest eldoc-test ()
+;; (ert-deftest eldoc-test ()
 ;;   (find-src-file-jdtls "App.java")
 
 ;;   (re-search-forward "other" nil nil 2)

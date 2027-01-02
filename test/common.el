@@ -17,17 +17,34 @@
 ;; You should have received a copy of the GNU General Public License along with
 ;; tiny-lsp-client. If not, see <https:;;www.gnu.org/licenses/>.
 
-
-;; -----------------------------------------------------------------------------
-;; Helpers
-;; -----------------------------------------------------------------------------
-
 (require 'ert)
 
-(setq load-prefer-newer t)
+;; -----------------------------------------------------------------------------
+;; Test case framework
+;; -----------------------------------------------------------------------------
 
-;; See https://wiki.nixos.org/wiki/C
-(defconst clangd-cmd "clangd --query-driver=/nix/store/*/bin/clang++")
+(defvar log-file-name 'log-file-name-not-set
+  "Set before running a test case, because each test case has its own log file
+  name.")
+
+(defun cargo-target-dir ()
+  (if-let* ((dir (getenv "CARGO_TARGET_DIR")))
+      dir
+    (relative-repo-root "target")))
+
+(defun debug-rust-module ()
+  (concat (cargo-target-dir) "/debug/libtiny_lsp_client.so"))
+
+(defun release-rust-module ()
+  (concat (cargo-target-dir) "/release/libtiny_lsp_client.so"))
+
+(defun relative-repo-root (&rest components)
+  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
+    (apply 'file-name-concat repo-root components)))
+
+;; -----------------------------------------------------------------------------
+;; Test case helpers
+;; -----------------------------------------------------------------------------
 
 (defun assert-equal (exp act &optional label)
   (when (not (equal exp act))
@@ -180,110 +197,36 @@ nested projects inside the test directory as separate projects."
   )
 
 ;; -----------------------------------------------------------------------------
-;; Test case framework
+;; Settings
 ;; -----------------------------------------------------------------------------
 
-(defvar log-file-name 'not-set
-  "Set before running a test case, because each test case has its own log file
-  name.")
+;; See https://wiki.nixos.org/wiki/C
+(defconst clangd-cmd "clangd --query-driver=/nix/store/*/bin/clang++")
 
-(defvar test-file-name 'not-set
-  "Name of the .el file with test cases. Needs to be set when loading
-this common file. Is used to differentiate log file names.")
+(setq load-prefer-newer t)
+(setq debug-on-error t)
+(setq create-lockfiles nil)
+(require 'tlc-rust (debug-rust-module))
+(require 'tiny-lsp-client (relative-repo-root "tiny-lsp-client"))
 
-(defun set-log-file-name (test-case-name)
-  (assert-equal t (stringp test-file-name) "test-file-name")
-  (setq log-file-name (relative-repo-root
-                       "test"
-                       "logs"
-                       (format "%s-%s.log" test-file-name test-case-name)))
-  (delete-file log-file-name)
-  (customize-set-variable 'tlc-log-file log-file-name)
-  )
+(assert-equal t (stringp test-file-name) "test-file-name")
+(setq log-file-name (relative-repo-root
+                     "test"
+                     "logs"
+                     (format "%s-%s.log" test-file-name test-case-name)))
+(delete-file log-file-name)
+(customize-set-variable 'tlc-log-file log-file-name)
 
-(defun before-each-test (test-case-name)
-  (cleanup-previous-test)
-  (message "Running test case: '%s'" test-case-name)
-  (set-log-file-name test-case-name)
-  (customize-set-variable 'tlc-find-root-function #'tlc-dev-find-root-function)
-  
-  (customize-set-variable 'tlc-before-start-server-hook nil)
-  (customize-set-variable 'tlc-after-start-server-hook nil)
-  )
+(add-hook 'tlc-mode-hook 'enable-all-tlc-features)
+(customize-set-variable 'tlc-find-root-function 'tlc-dev-find-root-function)
 
-(defun after-each-test (test-case-name)
-  ;; run-until unfortunetly hides faults.
-  ;; This fault happened for erlang-langauge-platform, so check for it like this.
-  (assert-equal 0 (number-of-too-big-id) "too big id")
-  )
+(customize-set-variable 'tlc-log-io t)
+(customize-set-variable 'tlc-log-stderr t)
+(customize-set-variable 'tlc-log-rust-debug t)
+(customize-set-variable 'tlc-log-emacs-debug t)
+(customize-set-variable 'tlc-log-to-stdio nil)
+(customize-set-variable 'tlc-debug-on-error t)
 
-(defun cleanup-previous-test ()
-  ;; One drawback of running in the same emacs instance with ERT is that
-  ;; this clean up in the end is needed.
+(add-to-list 'tlc-server-cmds
+             `(c++-mode . ,clangd-cmd))
 
-  (customize-set-variable 'tlc-max-log-entry-len-bytes 2000)
-
-  (while (tlc-info)
-    (cl-letf (((symbol-function 'completing-read)
-               (lambda (_ collection &rest _)
-                 (nth 0 collection))))
-      (tlc-stop-server)
-      ;; Avoid race where tlc-info returns the stopping server but
-      ;; then not found in collection
-      ;; todo: fix in tiny-lsp-client
-      (sleep-for 0.1)))
-
-  (dolist (buffer (buffer-list))
-    (tlc-mode -1)
-    ;; If Messages is killed, "Marker not found error" happens
-    (unless (string-match-p "Messages" (with-current-buffer buffer (buffer-name)))
-      (kill-buffer buffer)))
-
-  ;; Without this, jdtls fails to start. It is strange but the aim of this
-  ;; project is not to have a proper jdtls setup, just need to test the bare
-  ;; minimum.
-  (dolist (file '(".classpath" ".project" ".settings" "target"))
-    (let* ((path (relative-repo-root "test" "jdtls" "my-app" file)))
-      (ignore-errors (delete-file path))
-      (ignore-errors (delete-directory path))))
-  )
-
-(cl-defmacro tlc-deftest (name () &rest body)
-  (declare (indent defun))
-  `(progn
-     (ert-deftest ,name ()
-       (before-each-test ',name)
-       ,@body
-       (after-each-test ',name)
-       )))
-
-(defun cargo-target-dir ()
-  (if-let* ((dir (getenv "CARGO_TARGET_DIR")))
-      dir
-    (relative-repo-root "target")))
-
-(defun debug-rust-module ()
-  (concat (cargo-target-dir) "/debug/libtiny_lsp_client.so"))
-
-(defun release-rust-module ()
-  (concat (cargo-target-dir) "/release/libtiny_lsp_client.so"))
-
-(defun common-setup ()
-  (setq debug-on-error t)
-  (require 'tlc-rust (debug-rust-module))
-  (require 'tiny-lsp-client (relative-repo-root "tiny-lsp-client"))
-
-  (add-hook 'tlc-mode-hook 'enable-all-tlc-features)
-  (customize-set-variable 'tlc-find-root-function 'tlc-dev-find-root-function)
-
-  (customize-set-variable 'tlc-log-io t)
-  (customize-set-variable 'tlc-log-stderr t)
-  (customize-set-variable 'tlc-log-rust-debug t)
-  (customize-set-variable 'tlc-log-emacs-debug t)
-  (customize-set-variable 'tlc-log-to-stdio nil)
-  (customize-set-variable 'tlc-debug-on-error t)
-
-  (add-to-list 'tlc-server-cmds
-               `(c++-mode . ,clangd-cmd))
-
-  )

@@ -18,30 +18,8 @@
 use super::*;
 
 use regex::Regex;
-use std::time::Duration;
 
-const TEST_LOG_FILE_NAME: &str = "test/logs/logger_tests.rs.log";
-
-// So that tests initializes logger exactly once
-static TEST_INIT: OnceLock<()> = OnceLock::new();
-
-fn test_init() {
-    TEST_INIT.get_or_init(|| {
-        start_thread();
-        set_log_file_name(TEST_LOG_FILE_NAME);
-    });
-
-    // Clean up the file for each test
-    // TODO: Removing it causes issues. Is it a product bug?
-    // In general, need to have better end-to-end tests of the log file option.
-    let _ = std::fs::write(TEST_LOG_FILE_NAME, "");
-}
-
-fn read_log_file() -> String {
-    // Sleep so that file has been written
-    std::thread::sleep(Duration::from_millis(100));
-    fs::read_to_string(TEST_LOG_FILE_NAME).unwrap()
-}
+use crate::tests::{read_log_file, test_init};
 
 #[test]
 fn timestamp() {
@@ -87,7 +65,7 @@ fn millisecond_padding() {
 // log file, etc
 #[test]
 fn log() {
-    test_init();
+    let _lock = test_init();
 
     log_io!("abc");
     log_stderr!("def");
@@ -95,6 +73,7 @@ fn log() {
     log_emacs_debug!("klm");
 
     let log_file_content = read_log_file();
+    println!("oskar: {}", log_file_content);
 
     match_regex(r"^IO - [0-9-]+ [0-9:.]+ - abc\n", &log_file_content);
     match_regex(r"\nSTDERR - [0-9-]+ [0-9:.]+ - def\n", &log_file_content);
@@ -115,12 +94,12 @@ fn log() {
 
 #[test]
 fn unicode_truncation() {
-    test_init();
+    let _lock = test_init();
 
-    // To force split at unicode boundary
-    for i in 0..4 {
+    // To force split at unicode boundary, log with many 1-byte offsets
+    for i in 0..7 {
         let mut log_entry = "a".repeat(max_log_entry_len() / 2 + i);
-        log_entry.push_str(&"あ".repeat(max_log_entry_len() / 2));
+        log_entry.push_str(&"あ".repeat(max_log_entry_len()));
 
         log_io!("{}", log_entry);
 

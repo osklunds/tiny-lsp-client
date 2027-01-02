@@ -21,6 +21,7 @@
 extern crate bindgen;
 
 use std::env;
+use std::fs;
 use std::path::PathBuf;
 
 fn main() {
@@ -39,6 +40,8 @@ fn main() {
     bindings
         .write_to_file(out_path.join("bindings.rs"))
         .unwrap();
+
+    generate_cargo_tests_from_lisp();
 }
 
 fn emacs_module_header_path() -> String {
@@ -47,4 +50,51 @@ fn emacs_module_header_path() -> String {
     } else {
         "/usr/include/emacs-module.h".to_string()
     }
+}
+
+fn generate_cargo_tests_from_lisp() {
+    let mut rust_test = "
+// Auto-generated
+
+use crate::lisp_tests;
+"
+    .to_string();
+
+    for entry in fs::read_dir("test").unwrap() {
+        let path = entry.unwrap().path();
+        let lisp_file_name = path.file_name().unwrap().to_str().unwrap();
+
+        if lisp_file_name.ends_with("test.el")
+            && !lisp_file_name.contains("performance")
+        {
+            let lisp_file = fs::read_to_string(&path).unwrap();
+
+            for line in lisp_file.lines() {
+                if line.starts_with("(ert-deftest") {
+                    let split: Vec<_> = line.split(" ").collect();
+                    let lisp_test_name = split[1];
+
+                    let rust_test_name = format!(
+                        "{}__{}",
+                        // -3 to remove .el
+                        &lisp_file_name[0..lisp_file_name.len() - 3],
+                        lisp_test_name
+                    )
+                    .replace("-", "_");
+                    rust_test.push_str(&format!(
+                        "
+#[allow(non_snake_case)]
+#[test]
+fn {}() {{
+    lisp_tests::run_one_test(\"{}\", \"{}\");
+}}
+",
+                        rust_test_name, lisp_file_name, lisp_test_name
+                    ));
+                }
+            }
+        }
+    }
+
+    fs::write("src/lisp_tests_auto_generated.rs", rust_test).unwrap();
 }

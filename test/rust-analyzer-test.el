@@ -17,20 +17,6 @@
 ;; You should have received a copy of the GNU General Public License along with
 ;; tiny-lsp-client. If not, see <https:;;www.gnu.org/licenses/>.
 
-
-;; -----------------------------------------------------------------------------
-;; Loading common functions
-;; -----------------------------------------------------------------------------
-
-;; Moment 22: can't be in common.el because then common.el can't be found
-(defun relative-repo-root (&rest components)
-  (let* ((repo-root (file-truename (locate-dominating-file "." ".git"))))
-    (apply 'file-name-concat repo-root components)))
-
-(load (relative-repo-root "test" "common.el"))
-(setq test-file-name "rust-analyzer-test")
-(common-setup)
-
 ;; -----------------------------------------------------------------------------
 ;; Setup before running test cases
 ;; -----------------------------------------------------------------------------
@@ -46,7 +32,7 @@
 ;; Test cases
 ;; -----------------------------------------------------------------------------
 
-(tlc-deftest open-a-file-test ()
+(ert-deftest open-a-file-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -67,7 +53,7 @@
   (assert (string-suffix-p "tiny-lsp-client/test/rust_analyzer/" tlc--root))
   )
 
-(tlc-deftest find-definition-test ()
+(ert-deftest find-definition-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -97,7 +83,7 @@
   (assert-equal 0 (number-of-did-close))
   )
 
-(tlc-deftest edit-test ()
+(ert-deftest edit-test ()
   (find-file (relative-repo-root "test" "rust_analyzer" "src" "main.rs"))
 
   (assert-equal 
@@ -161,7 +147,7 @@ fn other_function_hej(arg: u32) -> u32 {
     (assert-equal 3 (current-column)))
   )
 
-(tlc-deftest revert-buffer-test ()
+(ert-deftest revert-buffer-test ()
   ;; Arrange
   (assert-equal 0 (number-of-did-open))
   (assert-equal 0 (number-of-did-close))
@@ -190,7 +176,7 @@ fn other_function_hej(arg: u32) -> u32 {
   ;; didn't cause issues
   )
 
-(tlc-deftest capf-test ()
+(ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "rust_analyzer" "src" "main.rs"))
   (assert-equal 0 (number-of-completion-requests))
 
@@ -218,7 +204,7 @@ fn other_function_hej(arg: u32) -> u32 {
   )
 
 ;; Only been able to trigger this in rust-analyzer
-(tlc-deftest null-result-test ()
+(ert-deftest null-result-test ()
   (find-file (relative-repo-root "test" "rust_analyzer" "src" "main.rs"))
   (assert-equal 0 (number-of-completion-requests))
 
@@ -279,7 +265,7 @@ fn other_function(arg: u32) -> u32 {
       ))
   )
 
-(tlc-deftest eldoc-test ()
+(ert-deftest eldoc-test ()
   (find-file (relative-repo-root "test" "rust_analyzer" "src" "main.rs"))
 
   (re-search-forward "other_function")
