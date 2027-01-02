@@ -19,8 +19,11 @@ use super::*;
 
 use regex::Regex;
 use std::time::Duration;
+use std::sync::Mutex;
 
 const TEST_LOG_FILE_NAME: &str = "test/logs/logger_tests.rs.log";
+
+static MUTEX: Mutex<()> = Mutex::new(());
 
 // So that tests initializes logger exactly once
 static TEST_INIT: OnceLock<()> = OnceLock::new();
@@ -87,6 +90,7 @@ fn millisecond_padding() {
 // log file, etc
 #[test]
 fn log() {
+    let lock = MUTEX.lock();
     test_init();
 
     log_io!("abc");
@@ -95,6 +99,7 @@ fn log() {
     log_emacs_debug!("klm");
 
     let log_file_content = read_log_file();
+    println!("oskar: {}", log_file_content);
 
     match_regex(r"^IO - [0-9-]+ [0-9:.]+ - abc\n", &log_file_content);
     match_regex(r"\nSTDERR - [0-9-]+ [0-9:.]+ - def\n", &log_file_content);
@@ -111,16 +116,19 @@ fn log() {
         r"IO[^^]*STDERR[^^]*RUST_DEBUG[^^]*EMACS_DEBUG",
         &log_file_content,
     );
+
+    drop(lock);
 }
 
 #[test]
 fn unicode_truncation() {
+    let lock = MUTEX.lock();
     test_init();
 
-    // To force split at unicode boundary
-    for i in 0..4 {
+    // To force split at unicode boundary, log with many 1-byte offsets
+    for i in 0..7 {
         let mut log_entry = "a".repeat(max_log_entry_len() / 2 + i);
-        log_entry.push_str(&"あ".repeat(max_log_entry_len() / 2));
+        log_entry.push_str(&"あ".repeat(max_log_entry_len()));
 
         log_io!("{}", log_entry);
 
@@ -129,6 +137,8 @@ fn unicode_truncation() {
         match_regex(r"a+あ+\.\.\.TRUNCATED\n$", &log_file_content);
         assert_eq!(i + 1, log_file_content.matches("TRUNCATED").count());
     }
+
+    drop(lock);
 }
 
 fn match_regex(regex: &str, subject: &str) {
