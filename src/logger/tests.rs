@@ -18,33 +18,8 @@
 use super::*;
 
 use regex::Regex;
-use std::time::Duration;
-use std::sync::Mutex;
 
-const TEST_LOG_FILE_NAME: &str = "test/logs/logger_tests.rs.log";
-
-static MUTEX: Mutex<()> = Mutex::new(());
-
-// So that tests initializes logger exactly once
-static TEST_INIT: OnceLock<()> = OnceLock::new();
-
-fn test_init() {
-    TEST_INIT.get_or_init(|| {
-        start_thread();
-        set_log_file_name(TEST_LOG_FILE_NAME);
-    });
-
-    // Clean up the file for each test
-    // TODO: Removing it causes issues. Is it a product bug?
-    // In general, need to have better end-to-end tests of the log file option.
-    let _ = std::fs::write(TEST_LOG_FILE_NAME, "");
-}
-
-fn read_log_file() -> String {
-    // Sleep so that file has been written
-    std::thread::sleep(Duration::from_millis(100));
-    fs::read_to_string(TEST_LOG_FILE_NAME).unwrap()
-}
+use crate::tests::{read_log_file, test_init};
 
 #[test]
 fn timestamp() {
@@ -90,8 +65,7 @@ fn millisecond_padding() {
 // log file, etc
 #[test]
 fn log() {
-    let lock = MUTEX.lock();
-    test_init();
+    let _lock = test_init();
 
     log_io!("abc");
     log_stderr!("def");
@@ -116,14 +90,11 @@ fn log() {
         r"IO[^^]*STDERR[^^]*RUST_DEBUG[^^]*EMACS_DEBUG",
         &log_file_content,
     );
-
-    drop(lock);
 }
 
 #[test]
 fn unicode_truncation() {
-    let lock = MUTEX.lock();
-    test_init();
+    let _lock = test_init();
 
     // To force split at unicode boundary, log with many 1-byte offsets
     for i in 0..7 {
@@ -137,8 +108,6 @@ fn unicode_truncation() {
         match_regex(r"a+あ+\.\.\.TRUNCATED\n$", &log_file_content);
         assert_eq!(i + 1, log_file_content.matches("TRUNCATED").count());
     }
-
-    drop(lock);
 }
 
 fn match_regex(regex: &str, subject: &str) {

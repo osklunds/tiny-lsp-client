@@ -53,6 +53,9 @@ mod lisp_tests;
 #[cfg(test)]
 mod lisp_tests_auto_generated;
 
+#[cfg(test)]
+mod tests;
+
 #[no_mangle]
 #[allow(non_upper_case_globals)]
 pub static plugin_is_GPL_compatible: libc::c_int = 0;

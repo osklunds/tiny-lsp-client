@@ -16,14 +16,14 @@
 // tiny-lsp-client. If not, see <https://www.gnu.org/licenses/>.
 
 use super::*;
-use std::env;
-use std::fs;
 use regex::Regex;
+use std::env;
+
+use crate::tests::{read_log_file, test_init};
 
 #[test]
 fn initialize() {
-    let log_path = "/tmp/tiny-lsp-client.log";
-    logger::set_log_file_name(log_path);
+    let _lock = test_init();
 
     let mut server = Server::new(
         &env::current_dir().unwrap().display().to_string(),
@@ -33,6 +33,6 @@ fn initialize() {
 
     server.initialize(Duration::from_secs(60)).unwrap();
 
-    let log_content = fs::read_to_string(log_path).unwrap();
+    let log_content = read_log_file();
     assert!(!Regex::new(r"STDERR").unwrap().is_match(&log_content));
 }
