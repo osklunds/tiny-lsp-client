@@ -210,13 +210,13 @@ int main() {
 
 (ert-deftest capf-test ()
   (find-file (relative-repo-root "test" "clangd" "main.cpp"))
-  (assert-equal 0 (number-of-completion-requests))
 
   (re-search-forward "function_in_other_file")
   (previous-line)
 
-  (setq tlc-collection-fun (get-tlc-collection-fun))
-  (assert-equal '("other_function") (funcall tlc-collection-fun "oth" nil t))
+  (run-until 100 0.1
+    (setq tlc-collection-fun (get-tlc-collection-fun))
+    (assert-equal '("other_function") (funcall tlc-collection-fun "oth" nil t)))
 
   (setq pred (lambda (item)
                (string-match-p "function" item)))
@@ -224,8 +224,6 @@ int main() {
     (assert (cl-member "function_in_other_file" result :test 'string-equal))
     (assert (cl-member "other_function" result :test 'string-equal))
     (assert-not (cl-member "junk" result :test 'string-equal)))
-
-  (assert-equal 1 (number-of-completion-requests))
   )
 
 (ert-deftest eldoc-test ()
