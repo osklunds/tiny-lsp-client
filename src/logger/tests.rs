@@ -90,7 +90,7 @@ fn millisecond_padding() {
 // log file, etc
 #[test]
 fn log() {
-    let lock = MUTEX.lock();
+    let _lock = MUTEX.lock();
     test_init();
 
     log_io!("abc");
@@ -116,13 +116,11 @@ fn log() {
         r"IO[^^]*STDERR[^^]*RUST_DEBUG[^^]*EMACS_DEBUG",
         &log_file_content,
     );
-
-    drop(lock);
 }
 
 #[test]
 fn unicode_truncation() {
-    let lock = MUTEX.lock();
+    let _lock = MUTEX.lock();
     test_init();
 
     // To force split at unicode boundary, log with many 1-byte offsets
@@ -137,8 +135,6 @@ fn unicode_truncation() {
         match_regex(r"a+あ+\.\.\.TRUNCATED\n$", &log_file_content);
         assert_eq!(i + 1, log_file_content.matches("TRUNCATED").count());
     }
-
-    drop(lock);
 }
 
 fn match_regex(regex: &str, subject: &str) {
