@@ -25,6 +25,10 @@
 
 (add-hook 'java-mode-hook #'tlc-mode)
 
+;; Especially when running tests in parallel, it can timeout with the default
+;; value
+(customize-set-variable 'tlc-server-start-timeout 10000)
+
 (defvar test-case-root nil)
 
 (defun prepare ()

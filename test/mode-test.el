@@ -1592,10 +1592,6 @@ short other_function(int arg)" (get-eldoc-msg)))
                   (apply #'format message-args))
     )
   (assert-equal 1 (count-in-log-file "initialize/recv_response timeout"))
-
-  ;; Best-effort attemt to let other tests have default value.
-  ;; Some of them becamse unstable with lower value.
-  (customize-set-variable 'tlc-server-start-timeout 5000)
   )
 
 (ert-deftest error-response ()

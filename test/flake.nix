@@ -30,7 +30,7 @@
           # clangd
           llvmPackages_23.clang-tools
 
-          jdk
+          jdk25
           jdt-language-server
 
           beam29Packages.erlang
